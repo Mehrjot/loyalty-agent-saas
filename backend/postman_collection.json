@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "AI-Native Loyalty Campaign Agent",
+    "description": "REST APIs for campaign creation, segmentation, offer recommendation, status tracking, and engagement analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "campaignId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "1. Create Campaign (LLM)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json._id) { pm.collectionVariables.set('campaignId', json._id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Aroma Coffee\",\n  \"goal\": \"Win back customers who haven't ordered in a while\"\n}"
+        },
+        "url": "{{baseUrl}}/api/campaigns"
+      }
+    },
+    {
+      "name": "2. List Campaigns",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/campaigns" }
+    },
+    {
+      "name": "3. Get Campaign by Id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/campaigns/{{campaignId}}" }
+    },
+    {
+      "name": "4. List Segments + Sizes",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/segments" }
+    },
+    {
+      "name": "5. Get Segment Customers",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/segments/at_risk/customers" }
+    },
+    {
+      "name": "6. Recommend Offers (LLM)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/campaigns/{{campaignId}}/offers/recommend"
+      }
+    },
+    {
+      "name": "7. List Offers",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/campaigns/{{campaignId}}/offers" }
+    },
+    {
+      "name": "8. Update Campaign Status",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+        "url": "{{baseUrl}}/api/campaigns/{{campaignId}}/status"
+      }
+    },
+    {
+      "name": "9. Record Engagement Event",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": 1,\n  \"eventType\": \"opened\",\n  \"channel\": \"email\"\n}"
+        },
+        "url": "{{baseUrl}}/api/campaigns/{{campaignId}}/engagement"
+      }
+    },
+    {
+      "name": "10. Get Analytics",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/campaigns/{{campaignId}}/analytics" }
+    }
+  ]
+}
